@@ -1,0 +1,23 @@
+<?php
+return [
+    'required'=>'សូមបំពេញ :attribute។',
+    'required_if'=>'សូមបំពេញ :attribute នៅពេល :other ជា :value។',
+    'email'=>'សូមបញ្ចូលអ៊ីមែលត្រឹមត្រូវ។',
+    'numeric'=>':attribute ត្រូវជាលេខ។',
+    'integer'=>':attribute ត្រូវជាចំនួនគត់។',
+    'boolean'=>':attribute ត្រូវមានតម្លៃបើក ឬបិទ។',
+    'in'=>'តម្លៃ :attribute មិនត្រឹមត្រូវ។',
+    'exists'=>'មិនរកឃើញ :attribute។',
+    'unique'=>':attribute នេះមានរួចហើយ។',
+    'url'=>':attribute ត្រូវជាតំណ HTTPS ត្រឹមត្រូវ។',
+    'regex'=>'ទម្រង់ :attribute មិនត្រឹមត្រូវ។',
+    'date_format'=>':attribute ត្រូវតាមទម្រង់ :format។',
+    'decimal'=>':attribute អាចមានខ្ទង់ទសភាគ :decimal។',
+    'string'=>':attribute ត្រូវជាអត្ថបទ។',
+    'gt'=>['numeric'=>':attribute ត្រូវធំជាង :value។'],
+    'gte'=>['numeric'=>':attribute ត្រូវធំជាង ឬស្មើ :value។'],
+    'min'=>['string'=>':attribute ត្រូវមានយ៉ាងតិច :min តួអក្សរ។','numeric'=>':attribute ត្រូវយ៉ាងតិច :min។'],
+    'max'=>['string'=>':attribute មិនអាចលើស :max តួអក្សរ។','numeric'=>':attribute មិនអាចលើស :max។'],
+    'between'=>['numeric'=>':attribute ត្រូវចន្លោះ :min និង :max។'],
+    'attributes'=>['email'=>'អ៊ីមែល','password'=>'ពាក្យសម្ងាត់','targets'=>'គោលដៅ','analysis'=>'ការវិភាគ','evidence'=>'ភស្តុតាង','source_url'=>'តំណប្រភព','approval_note'=>'លេខយោងការអនុម័ត'],
+];

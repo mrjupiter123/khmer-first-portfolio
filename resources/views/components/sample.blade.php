@@ -1,0 +1,1 @@
+<x-select name="sample" :label="__('ui.sample_type')" :options="[1=>__('ui.sample'),0=>__('ui.actual')]" :value="1" />

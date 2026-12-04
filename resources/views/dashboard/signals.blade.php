@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('content')<div class="page-heading"><h1>{{ __('ui.signals') }}</h1><a class="button" href="/dashboard/signals/create">{{ __('ui.new_signal') }}</a></div>@include('dashboard.signal-table'){{ $signals->links() }}@endsection

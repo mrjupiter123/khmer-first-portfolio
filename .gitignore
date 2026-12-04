@@ -19,6 +19,11 @@
 /storage/*.key
 /storage/pail
 /vendor
+/storage/mysql/
+/storage/mysql-host/
+/.scaffold/
+/storage/*.pid
+/storage/test-results*
 Homestead.json
 Homestead.yaml
 Thumbs.db

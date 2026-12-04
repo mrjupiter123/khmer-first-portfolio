@@ -1,0 +1,1 @@
+@props(['name','options','value'=>null,'label'=>null])<label class="field" for="{{ $name }}"><span>{{ $label ?? __('ui.'.$name) }}</span><select id="{{ $name }}" name="{{ $name }}" required>@foreach($options as $key=>$text)<option value="{{ $key }}" @selected((string)old($name,$value)===(string)$key)>{{ $text }}</option>@endforeach</select></label>

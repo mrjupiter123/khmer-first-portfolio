@@ -1,0 +1,12 @@
+@extends('layouts.app')
+@section('content')
+<div class="page-heading"><h1>{{ __('ui.exact_preview') }} #{{ $publication->id }}</h1><span class="badge">{{ $publication->status }}</span></div>
+<div class="destination-box"><strong>{{ __('ui.destination') }}: {{ $publication->destination->name }}</strong><span>{{ $publication->destination->chat_id }} · {{ $publication->destination->mode }} · {{ $publication->destination->scope }}</span></div><pre class="telegram-preview">{{ $publication->content }}</pre>
+<dl class="definition-list"><dt>{{ __('ui.created_by') }}</dt><dd>#{{ $publication->created_by }}</dd><dt>{{ __('ui.approved_by') }}</dt><dd>{{ $publication->approved_by ?? '—' }}</dd><dt>{{ __('ui.sent_by') }}</dt><dd>{{ $publication->sent_by ?? '—' }}</dd><dt>{{ __('ui.message_id') }}</dt><dd>{{ $publication->message_id ?? '—' }}</dd><dt>{{ __('ui.attempts') }}</dt><dd>{{ $publication->attempts }}</dd></dl>
+@if($publication->error_code)<p role="status">{{ $publication->error_code }}</p>@endif
+@if(auth()->user()->role==='owner')
+<div class="action-row">@if($publication->status==='preview')<form method="post" action="/dashboard/publications/{{ $publication->id }}/approve">@csrf<button class="button">{{ __('ui.approve') }}</button></form>@elseif(in_array($publication->status,['approved','failed']))<form method="post" action="/dashboard/publications/{{ $publication->id }}/send">@csrf<button class="button">{{ __('ui.send') }} · {{ $publication->destination->mode }}</button></form>@endif</div>
+@if(in_array($publication->status,['unknown','sending']))<div class="errors"><p>{{ __('ui.unknown_help') }}</p></div><form class="form-stack" method="post" action="/dashboard/publications/{{ $publication->id }}/review">@csrf<x-field name="message_id" /><x-field name="review_note" type="textarea" /><button class="button secondary">{{ __('ui.verify_delivery') }}</button></form>@endif
+@if($publication->status==='approved' && $publication->source_type==='recap')<section><h2>{{ __('ui.schedule') }}</h2>@if(config('market.scheduling_enabled'))<form method="post" action="/dashboard/publications/{{ $publication->id }}/schedule" class="form-stack">@csrf<x-field name="scheduled_at" type="datetime-local" /><button class="button secondary">{{ __('ui.schedule') }}</button></form>@else<p>{{ __('ui.schedule_off') }}</p>@endif @if($publication->scheduled_at)<p>{{ \App\Services\MarketClock::display($publication->scheduled_at) }}</p>@endif</section>@endif
+@else<p>{{ __('ui.owner_only') }}</p>@endif
+@endsection

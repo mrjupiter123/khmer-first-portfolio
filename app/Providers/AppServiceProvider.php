@@ -11,7 +11,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        foreach (array_keys(config('logging.channels',[])) as $channel) {
+            $taps=config('logging.channels.'.$channel.'.tap',[]);
+            config(['logging.channels.'.$channel.'.tap'=>[...$taps,\App\Logging\RedactSecrets::class]]);
+        }
     }
 
     /**
