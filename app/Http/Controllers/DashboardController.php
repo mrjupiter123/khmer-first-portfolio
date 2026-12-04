@@ -15,6 +15,8 @@ class DashboardController extends Controller {
             'direction'=>'required|in:buy,sell','entry_low'=>'required|numeric|gt:0|decimal:0,4|max:99999999',
             'entry_high'=>'nullable|numeric|gte:entry_low|decimal:0,4|max:99999999','stop_loss'=>'required|numeric|gt:0|decimal:0,4|max:99999999',
             'targets'=>'required|string|max:250','analysis'=>'required|string|max:1800',
+            'risk_percent'=>'nullable|required_with:reward_percent|numeric|decimal:0,2|between:0.01,100',
+            'reward_percent'=>'nullable|required_with:risk_percent|numeric|decimal:0,2|between:0.01,100',
             'signal_at'=>'required|date_format:Y-m-d\TH:i','status'=>'required|in:draft,manual',
             'original_url'=>['nullable','required_if:status,manual','regex:~^https://t\.me/(?:c/\d+|[A-Za-z0-9_]+)/\d+$~','max:1000'],
             'sample'=>'required|boolean',

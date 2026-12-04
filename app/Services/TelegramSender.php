@@ -12,7 +12,7 @@ class TelegramSender {
             return ['ok'=>false,'unknown'=>$response->serverError() || ($response->successful() && !isset($body['ok'])),'code'=>$response->status() === 429 ? 'rate_limited' : 'api_rejected'];
         } catch (\Throwable) { return ['ok'=>false,'unknown'=>true,'code'=>'delivery_unknown']; }
     }
-    public function send(Destination $d, string $text): array {
+    public function send(Destination $d, string $text, array $entities = []): array {
         if ($d->mode === 'mock') return ['status'=>'sent','message_id'=>'mock-'.bin2hex(random_bytes(8))];
         if ($d->mode === 'production') {
             if (!$d->productionAllowed() || !config('market.telegram_token')) return ['status'=>'failed','error_code'=>'destination_blocked'];
@@ -25,7 +25,9 @@ class TelegramSender {
         if (!$chat['ok'] || ($chat['result']['type'] ?? '') !== 'channel' || ($d->mode === 'test' && !empty($chat['result']['username'])) || (string)($chat['result']['id'] ?? '') !== $d->chat_id) return ['status'=>'failed','error_code'=>$d->mode === 'test' ? 'private_channel_required' : 'channel_required'];
         $member = $this->request('getChatMember',['chat_id'=>$d->chat_id,'user_id'=>$me['result']['id']]);
         if (!$member['ok'] || ($member['result']['status'] ?? '') !== 'administrator' || !($member['result']['can_post_messages'] ?? false)) return ['status'=>'failed','error_code'=>'posting_permission_required'];
-        $sent = $this->request('sendMessage',['chat_id'=>$d->chat_id,'text'=>$text,'link_preview_options'=>['is_disabled'=>true]]);
+        $payload=['chat_id'=>$d->chat_id,'text'=>$text,'link_preview_options'=>['is_disabled'=>true]];
+        if ($entities) $payload['entities']=$entities;
+        $sent = $this->request('sendMessage',$payload);
         if (!$sent['ok']) return ['status'=>($sent['unknown'] ?? false) ? 'unknown' : 'failed','error_code'=>$sent['code']];
         if (!isset($sent['result']['message_id'])) return ['status'=>'unknown','error_code'=>'missing_message_id'];
         return ['status'=>'sent','message_id'=>(string)$sent['result']['message_id']];

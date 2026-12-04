@@ -1,6 +1,14 @@
 # Local verification — 4 December 2026 (Cambodia)
 
-## Production publishing extension — latest verification
+## Signal message format — latest verification
+
+- SQLite: **50 tests, 340 assertions passed**. MySQL: **50 tests, 384 assertions passed**, using the separate test schema.
+- Eight new tests verify the supplied SELL block, BUY/range/multiple-target variants, decimal formatting, sample labels, paired optional planned percentages without defaults, correct UTF-16 offsets around emoji/Khmer, escaped preview rendering, exact text/entities in mocked `sendMessage`, duplicate-send protection, immutable percentages/formatting and unchanged legacy plain-text publications.
+- The heading is rendered bold via Telegram entities; no HTML/Markdown parse mode is used for operator text. Actual trade P&L is not used to populate the optional planned percentages.
+- Nullable field migration applied locally. Frontend build, Blade compilation, route caching/clearing and diff whitespace checks passed.
+- No real Telegram calls/messages or production activation. Actual appearance in Telegram and browser visual inspection of the new fields remain unverified; the preview HTML and outgoing payload are covered by tests.
+
+## Production publishing extension — earlier verification
 
 - SQLite: **42 tests, 301 assertions passed** (`php vendor/phpunit/phpunit/phpunit --no-progress`).
 - MySQL 8.4.3: **42 tests, 337 assertions passed** (`php scripts/test-mysql.php`), using the separate test schema.

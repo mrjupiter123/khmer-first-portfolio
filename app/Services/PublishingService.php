@@ -7,17 +7,17 @@ class PublishingService {
     public function preview(string $type, int $id, Destination $d, User $actor, ?string $date = null): Publication {
         $this->gate($type,$d);
         return DB::transaction(function () use ($type,$id,$d,$actor,$date) {
-            $text = match ($type) {
-                'signal' => $this->signalText(Signal::lockForUpdate()->findOrFail($id)),
+            $message = $type === 'signal' ? $this->signalMessage(Signal::lockForUpdate()->findOrFail($id)) : ['content'=>match ($type) {
                 'article' => $this->articleText(Article::findOrFail($id)),
                 'price' => $this->priceText(Price::findOrFail($id)),
                 'correction' => $this->correctionText(Correction::findOrFail($id)),
                 'recap' => app(RecapService::class)->text($date),
                 default => abort(422),
-            };
+            },'entities'=>[]];
+            $text=$message['content']; $entities=$message['entities'];
             abort_if(mb_strlen($text)>4000,422,'Telegram text exceeds 4,000 characters. Shorten the draft.');
-            $digest = hash('sha256',implode('|',[$type,$id,$d->id,$text]));
-            return Publication::firstOrCreate(['digest'=>$digest],['source_type'=>$type,'source_id'=>$id,'destination_id'=>$d->id,'content'=>$text,'created_by'=>$actor->id]);
+            $digest = hash('sha256',implode('|',[$type,$id,$d->id,$text]).($entities ? '|'.json_encode($entities) : ''));
+            return Publication::firstOrCreate(['digest'=>$digest],['source_type'=>$type,'source_id'=>$id,'destination_id'=>$d->id,'content'=>$text,'entities'=>$entities,'created_by'=>$actor->id]);
         });
     }
     public function gate(string $type, Destination $d): void {
@@ -31,10 +31,10 @@ class PublishingService {
         abort_unless($d->enabled && in_array($d->mode,['mock','test']),422,'Production publishing is disabled.');
         if ($d->scope === 'public') abort_unless(Setting::enabled(in_array($type,['signal','correction']) ? 'public_signals' : 'public_performance') && in_array($type,['signal','correction','recap']),403,'Compliance gate is off.');
     }
-    private function signalText(Signal $s): string {
+    private function signalMessage(Signal $s): array {
         abort_unless(in_array($s->status,['draft','frozen']),422,'Manually logged or published signals cannot be reposted.');
         if ($s->status === 'draft') $s->update(['status'=>'frozen']);
-        return ($s->sample ? "SAMPLE / គំរូ\n" : '')."XAU/USD · ".strtoupper($s->direction)."\nEntry: {$s->entry_low}".($s->entry_high ? " – {$s->entry_high}" : '')."\nSL: {$s->stop_loss}\nTargets: ".implode(', ',$s->targets)."\n".MarketClock::display($s->signal_at)."\n{$s->analysis}\n".self::RISK;
+        return app(SignalMessage::class)->format($s);
     }
     private function articleText(Article $a): string { return ($a->sample ? "SAMPLE / គំរូ\n" : '').$a->title_km."\n".$a->body_km."\n".$a->title_en."\n".$a->body_en."\nSource: ".$a->source_url."\n".self::RISK; }
     private function priceText(Price $p): string { return ($p->sample ? "SAMPLE / គំរូ\n" : '')."{$p->instrument}: {$p->value} {$p->unit}\n{$p->kind}\nSource: {$p->source} {$p->source_url}\n".MarketClock::display($p->observed_at)."\n".self::RISK; }
@@ -58,7 +58,7 @@ class PublishingService {
             $this->audit($actor,'send_attempt',$p); return $p;
         });
         if (!$claimed) return $p->refresh();
-        try { $result = app(TelegramSender::class)->send($claimed->destination,$claimed->content); }
+        try { $result = app(TelegramSender::class)->send($claimed->destination,$claimed->content,$claimed->entities ?? []); }
         catch (\Throwable) { $result = ['status'=>'unknown','error_code'=>'delivery_unknown']; }
         DB::transaction(function () use ($claimed,$result,$actor) {
             $claimed->update($result + ['sent_at'=>$result['status'] === 'sent' ? now() : null]);

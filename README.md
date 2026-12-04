@@ -67,6 +67,29 @@ Seeding is idempotent and does not reset existing compliance gates. The seed cre
 
 Owner permissions: website visibility, compliance gates, approval, sending, delivery verification and scheduling. Editors: drafting/previewing, manually logging signals, content and prices, results, corrections and closed-trade entry. Editors cannot make content public on the website, enable gates, approve or send Telegram posts.
 
+## Signal message style
+
+New signal previews use the requested red SELL / green BUY format, a bold Khmer heading, clean price values and separate numbered TP lines. For the supplied SELL example, enter direction **Sell**, entry **3600**, stop **3614**, targets **3587,3570**, and analysis **ចំណុចចូលល្អ**. Optional **Planned risk % / Planned reward %** fields accept **1 / 5** to add this line:
+
+```text
+🔴 SELL SIGNAL – លក់មាសចុះ
+
+💰 Entry: 3600
+🛑 Stop Loss: 3614
+🎯 TP1: 3587
+🎯 TP2: 3570
+
+🔥 ចំណុចចូលល្អ
+💰 Risk 1% → Reward 5%
+📊 គ្រប់គ្រងការជួញដូរបែបវិជ្ជាជីវៈ
+```
+
+Telegram and the dashboard preview render **SIGNAL – លក់មាសចុះ** bold using explicit formatting entities; literal `**` markers are not sent. BUY uses **🟢 BUY SIGNAL – ទិញមាសឡើង**. Entry ranges and up to five targets are supported. The commentary comes from the analysis field; an existing leading fire emoji is not duplicated. Sample signals retain a prominent sample label, and the Cambodia timestamp, XAU/USD instrument and existing risk/commission disclosures follow the example's main block.
+
+Leave both percentage fields blank to omit the risk/reward line. They must be entered together and are manually specified **planned account percentages**, not calculations from entry/SL/TP prices, guaranteed returns, or actual account P&L. Nothing is inferred or seeded from this example. Preview freezes these values and the bold formatting along with the exact text and destination. Existing saved/approved publications keep their original text and formatting; only new previews use the new template. Real sending still requires the existing owner approval, destination permissions and compliance gates. Production activation remains off.
+
+After pulling this update, run `php artisan migrate --force` to add the nullable percentage/entity columns. No existing message is rewritten and no message is sent by migration.
+
 ## Outcomes and private realized P&L
 
 Open, win, loss, breakeven, cancelled, untriggered and unverified are distinct counts. A signal outcome is never labelled as account money earned. Missing result evidence stays open/unverified; absence of logged closed trades means unavailable P&L, not a zero return. A no-trade recap means no published/manual signals were recorded in this journal; it does not verify account trading activity or completeness.
@@ -84,7 +107,7 @@ Follow the [official bot introduction](https://core.telegram.org/bots#how-do-i-c
 3. Obtain this new channel's numeric Bot API chat ID using a local server-side setup client and `getUpdates` after a new test-channel event. Inspect only the new test channel update; do not import/store private chat history, and do not forward real client messages to a helper bot. This app has no history-import endpoint. Keep bot updates separate from any production webhook.
 4. Set `TELEGRAM_BOT_TOKEN` locally, add the private channel ID to comma-separated `TELEGRAM_TEST_CHAT_IDS`, then set `TELEGRAM_TEST_ENABLED=true`. No token is shown in the dashboard. Reload cached configuration if you use it (`php artisan config:clear`).
 5. Add the already allowlisted private channel as a destination with `php artisan telegram:allow-test {PRIVATE_TEST_CHANNEL_ID} --scope=admin`, replacing the braces with your actual ID locally. For testing the public-format recap, use a **second private test channel**, separately allowlisted, with `--scope=public`. The public-format scope requires the appropriate compliance gate; leave it off until approved.
-6. Draft labelled sample content. Verify exact content and destination in Preview; approve and send only to the private test channel. The adapter calls `getMe`, `getChat`, `getChatMember`, then `sendMessage`. Public-username channels, non-channel chats, missing posting rights, disabled test mode and non-allowlisted IDs are rejected. Calls use official HTTPS Bot API endpoints and plain text, without HTML/Markdown parsing.
+6. Draft labelled sample content. Verify exact content and destination in Preview; approve and send only to the private test channel. The adapter calls `getMe`, `getChat`, `getChatMember`, then `sendMessage`. Public-username channels, non-channel chats, missing posting rights, disabled test mode and non-allowlisted IDs are rejected. Calls use official HTTPS Bot API endpoints and plain text with explicit bold entities for signal headings, without HTML/Markdown parsing.
 
 Mock, private-test and production modes are separate. The private-test rules above remain unchanged: a public-username channel is rejected in test mode, even when production is enabled. Production accepts only the configured channel ID, with server and owner activation plus the applicable compliance gate. No real API call has been made in this build. All adapter tests use HTTP fakes with stray requests prohibited.
 

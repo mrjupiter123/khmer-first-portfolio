@@ -1,5 +1,9 @@
 <?php
 return [
+    'risk_percent'=>'Planned risk % (optional)',
+    'reward_percent'=>'Planned reward % (optional)',
+    'signal_percent_help'=>'Enter both percentages or leave both blank. These are your planned account percentages, not calculated from the price levels or actual profit. They do not promise a return.',
+    'signal_analysis_placeholder'=>'ចំណុចចូលល្អ',
     'production_publishing'=>'Production Telegram publishing',
     'production_help'=>'Requires the server flag and owner activation. Activation sends nothing. Signal and performance compliance approvals remain separate; account P&L stays private.',
     'production_server'=>'Server production flag',

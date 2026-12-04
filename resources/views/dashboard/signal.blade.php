@@ -2,6 +2,7 @@
 @section('content')
 <div class="page-heading"><h1>XAU/USD #{{ $signal->id }} · {{ __('ui.'.$signal->direction) }}</h1><span class="badge">{{ __('ui.'.$signal->status) }}</span></div>
 <dl class="definition-list"><dt>{{ __('ui.entry_low') }}</dt><dd>{{ $signal->entry_low }} – {{ $signal->entry_high }}</dd><dt>{{ __('ui.stop_loss') }}</dt><dd>{{ $signal->stop_loss }}</dd><dt>{{ __('ui.targets') }}</dt><dd>{{ implode(', ',$signal->targets) }}</dd><dt>{{ __('ui.signal_at') }}</dt><dd>{{ \App\Services\MarketClock::display($signal->signal_at) }}</dd></dl>
+@if($signal->risk_percent !== null && $signal->reward_percent !== null)<p>{{ __('ui.risk_percent') }}: {{ \App\Services\SignalMessage::number($signal->risk_percent) }}% · {{ __('ui.reward_percent') }}: {{ \App\Services\SignalMessage::number($signal->reward_percent) }}%</p>@endif
 <p>{{ $signal->sample?__('ui.sample'):__('ui.actual') }}</p><p class="prose-copy">{{ $signal->analysis }}</p>
 @if($signal->original_url)<a href="{{ $signal->original_url }}">{{ __('ui.original_url') }}</a>@endif
 @if(in_array($signal->status,['draft','frozen']))<p>{{ __('ui.frozen_help') }}</p><x-preview type="signal" :id="$signal->id" :destinations="$destinations" />@endif

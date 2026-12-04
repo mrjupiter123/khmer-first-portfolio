@@ -53,3 +53,12 @@ Use isolated fake data, HTTP feature tests through login/draft/preview/approve/m
 - [x] Enforce channel identity, administrator/Post Messages permission, public signal/performance compliance gates and account-P&L privacy.
 - [x] Mocked production/regression tests and exact README setup/activation steps.
 - [ ] Real channel verification/delivery: intentionally unperformed. Server flag and owner activation remain off.
+
+
+## Signal message style follow-up — 4 December 2026
+- [x] Red SELL / green BUY Khmer headings, bold Telegram entities, individual TP lines, clean decimals and the requested Khmer footer.
+- [x] Optional paired, manually entered planned risk/reward percentages; no inferred returns or account data.
+- [x] Preserve sample labels, Cambodia timestamp, disclosures and existing immutable publication snapshots.
+- [x] Escape preview text; freeze formatting with the payload; preserve approvals, compliance gates and duplicate-send handling.
+- [x] Add formatter/HTTP-fake/regression tests; migrate nullable fields and document operator use.
+- [ ] Real Telegram delivery/appearance: deliberately unverified. Production stays off and no real message is sent.
