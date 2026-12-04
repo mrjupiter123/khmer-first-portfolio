@@ -1,5 +1,6 @@
 <?php
 return [
+    'cancel_schedule'=>'Cancel schedule',
     'brand' => 'Gold Journal',
     'home' => 'Home',
     'profile' => 'Profile',

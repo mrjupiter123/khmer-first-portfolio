@@ -78,6 +78,11 @@ class DashboardController extends Controller {
         DB::transaction(function () use ($publication,$at) { $p=Publication::lockForUpdate()->findOrFail($publication->id); abort_unless($p->status==='approved' && $p->source_type==='recap',422); $p->update(['scheduled_at'=>$at]); });
         $this->audit($r,'recap_scheduled','publication:'.$publication->id); return back()->with('notice',__('ui.saved'));
     }
+    public function cancelSchedule(Request $r, Publication $publication) {
+        $this->owner($r);
+        DB::transaction(function () use ($publication) { $p=Publication::lockForUpdate()->findOrFail($publication->id); abort_unless($p->status==='approved',422); $p->update(['scheduled_at'=>null]); });
+        $this->audit($r,'schedule_cancelled','publication:'.$publication->id); return back()->with('notice',__('ui.saved'));
+    }
     public function review(Request $r, Publication $publication) {
         $this->owner($r); $d=$r->validate(['message_id'=>'required|string|max:100','review_note'=>'required|string|min:10|max:1000']);
         DB::transaction(function () use ($publication,$r,$d) {
