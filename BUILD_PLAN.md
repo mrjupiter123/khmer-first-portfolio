@@ -24,12 +24,23 @@ One local Laravel + MySQL application with Blade and compiled Tailwind. Khmer is
 ## Task status
 - [x] Inspect empty workspace and local PHP/database tools.
 - [x] Choose supported framework; check official Telegram Bot API documentation.
-- [ ] Scaffold, dependencies, MySQL local database.
-- [ ] Public bilingual pages and dashboard forms, authentication/authorization.
-- [ ] Immutable publication, mock/test adapters, results, corrections, realized P&L, recap and optional scheduling.
-- [ ] Feature/security/workflow tests including retries, permission failures and midnight boundaries.
-- [ ] Build frontend, inspect desktop/mobile, document setup and remaining verification limits.
-- [ ] Focused local commits.
+- [x] Scaffold, dependencies, MySQL local database (isolated 8.4.3, loopback port 3308; generated local credentials in ignored .env).
+- [x] Public bilingual pages and dashboard forms, authentication/authorization.
+- [x] Immutable publication, mock/test adapters, results, corrections, realized P&L, recap and optional approved-snapshot scheduling.
+- [x] Feature/security/workflow tests including retries, permission failures and midnight boundaries.
+- [x] Build frontend, inspect desktop/mobile public site and login, document setup and remaining verification limits.
+- [x] Focused local scaffold, implementation, responsive/scheduling fixes and verification/documentation commits.
+
+## Phase 2 readiness
+- [x] Optional one-time dispatch of explicitly approved daily recap snapshots; scheduling defaults off and supports cancellation. Separate admin/public destination scopes; account P&L is excluded from all outgoing recaps.
+- [x] Separate public signal/performance/referral gates off by default; production sender modes rejected even if a destination is inserted manually.
+- [x] Private test-channel bot setup documented against the official Bot API.
+- [ ] Real test-channel call: intentionally not attempted; no bot secret/channel supplied.
+- [ ] Hosting/cPanel staging, workers and cron: capabilities unknown; deployment-specific instructions deferred until verified.
+- [ ] Production publishing: intentionally disabled; requires a later, explicit production request and broker approval.
+
+## Verification outcome
+See TEST_REPORT.md for commands and scenario evidence. Automated tests use fake HTTP responses and isolated databases. Application MySQL contains only labelled editorial/price samples and no seeded staff login. Browser inspection covers Khmer public page, language switching and phone login; authenticated dashboard pages are rendered in HTTP tests, with dashboard visual inspection still outstanding.
 
 ## Verification approach
 Use isolated fake data, HTTP feature tests through login/draft/preview/approve/mock-send/outcome/recap, database assertions, official API HTTP fakes, MySQL migration/test pass if available, production-gate and role tests. Test wins/losses/no-trade/unverified/cancelled/untriggered, exact signed-swap math and currency/demo/live isolation. Test duplicate submissions and unknown-delivery suppression. Run asset build and bounded visual inspection. Never make a real Telegram call during verification.
