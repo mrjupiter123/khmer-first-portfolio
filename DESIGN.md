@@ -1,0 +1,3 @@
+# Interface direction
+
+Khmer market journal: ink blue text, white reading surfaces, restrained gold rules and deep navy navigation. Read mode for articles and education; Operate mode for the dashboard. A ledger-like signal list makes lifecycle and review state explicit. No fabricated charts, profits or live feeds. Body type >=16px with generous Khmer line height; system Khmer fallback and local font if available. Forms stack on phones; long data tables scroll within their regions. Server-rendered pages and a small compiled stylesheet keep low-end phone costs low. Exact outgoing text uses a plain preformatted preview with wrapping.

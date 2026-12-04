@@ -1,0 +1,35 @@
+# Build plan
+
+## Scope and constraints
+One local Laravel + MySQL application with Blade and compiled Tailwind. Khmer is the default UI, English is selectable. No Vue is needed for these server-rendered forms. Public profile, articles, education and sourced price records; private owner/editor dashboard; immutable signal publications, evidence-based results, manually entered realized trades, exact Telegram previews and approvals, mock sender and opt-in private test-channel adapter. No production publishing, broker connection, trade execution, Facebook posting, imported private history, client balances or records.
+
+## Environment and assumptions
+- Empty workspace; PHP 8.3.30, Composer 2.9.3, Node 24.13, npm 11.6; PDO MySQL/SQLite available. Laragon MySQL 8.4.3 installed, no listener found on 3306.
+- Laravel 13 selected after checking official support policy (PHP >=8.3; security support through March 2028). Hosting PHP, document root, SSH/Composer, workers and cron capabilities unknown. No cPanel capability is assumed.
+- UTC persistence; Asia/Phnom_Penh display and calendar-day boundaries. No account credentials are seeded; owner provisioning prompts locally.
+- All content and trading examples are explicitly samples. Name, biography, broker, contact URLs and commission arrangement remain placeholders. Feature gates off until developer records compliance approval. Actual P&L stays private.
+
+## Data model
+- users: role owner/editor; no registration route; password hashes.
+- articles: bilingual news/analysis/education and publication state, source URL.
+- prices: instrument/value/unit/source URL/source name/observed UTC/live or previous close/sample label.
+- signals: direction, entry range, stop, targets, analysis, event UTC, draft/manual state and original Telegram URL; snapshots frozen before approval.
+- publications: exact text, destination, payload digest, creator/approver/sender, lifecycle, message ID, attempts and unknown-delivery review. Unique publication per source/destination snapshot.
+- outcomes and corrections: append-only actor/time/evidence/status; ambiguous TP/SL remains unverified.
+- closed_trades: demo/live, closed UTC, currency, gross, commission, fees and signed swap; complete amounts required. Currency-separated decimal sums, no cash flows/unrealized values.
+- destinations: allowlisted mock/test private/admin/public roles; production blocked.
+- recap schedules: approved snapshot, UTC due time derived from Cambodia date/time, off by default; no account P&L in outgoing text.
+- settings/audit events: independent compliance gates, append-only actions, no secrets.
+
+## Task status
+- [x] Inspect empty workspace and local PHP/database tools.
+- [x] Choose supported framework; check official Telegram Bot API documentation.
+- [ ] Scaffold, dependencies, MySQL local database.
+- [ ] Public bilingual pages and dashboard forms, authentication/authorization.
+- [ ] Immutable publication, mock/test adapters, results, corrections, realized P&L, recap and optional scheduling.
+- [ ] Feature/security/workflow tests including retries, permission failures and midnight boundaries.
+- [ ] Build frontend, inspect desktop/mobile, document setup and remaining verification limits.
+- [ ] Focused local commits.
+
+## Verification approach
+Use isolated fake data, HTTP feature tests through login/draft/preview/approve/mock-send/outcome/recap, database assertions, official API HTTP fakes, MySQL migration/test pass if available, production-gate and role tests. Test wins/losses/no-trade/unverified/cancelled/untriggered, exact signed-swap math and currency/demo/live isolation. Test duplicate submissions and unknown-delivery suppression. Run asset build and bounded visual inspection. Never make a real Telegram call during verification.
