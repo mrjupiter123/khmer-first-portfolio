@@ -1,5 +1,19 @@
 # Local verification — 4 December 2026 (Cambodia)
 
+## Production publishing extension — latest verification
+
+- SQLite: **42 tests, 301 assertions passed** (`php vendor/phpunit/phpunit/phpunit --no-progress`).
+- MySQL 8.4.3: **42 tests, 337 assertions passed** (`php scripts/test-mysql.php`), using the separate test schema.
+- The 18 new tests verify disabled migration defaults, exact Jupiter Daily Signal ID/name, owner-only activation/deactivation and approval, audit records, exact outgoing content/destination, one send despite repeated clicks, channel identity, administrator/Post Messages permission, independent signal/performance compliance gates at preview/approval/send, server and owner off switches, uncertain delivery suppression, and exclusion of actual trade amounts/references/notes from public recaps.
+- News and sourced-price production sends are exercised using HTTP fakes. Private-test public-channel rejection remains enforced even with the production switch on. Test setup cannot convert a production destination, and the production migration preserves an existing private-test destination on an ID collision.
+- All Telegram calls are intercepted with HTTP fakes/stray-request prevention. No real bot permission check, channel lookup or delivery was performed.
+- `npm run build`, Blade compilation, route caching/clearing and `git diff --check` passed.
+- Applied the new local migration, then read back: production server flag **OFF**, configured channel **-1005995187731**, owner activation **OFF**. No compliance gate was enabled during implementation.
+- The owner settings form and production preview are rendered by HTTP tests. Their browser appearance was not re-inspected for this extension.
+- Exact future setup, activation, deactivation and configuration-cache steps are in README.md. Actual channel access and production delivery remain unverified until separately authorized real use.
+
+The following sections retain the original Phase 1 verification record.
+
 ## Automated workflow and safeguards
 
 PHP 8.3.30, Laravel 13.45.0. All Telegram HTTP traffic is mocked; no bot token or real channel was used. Tests use disposable fake users/records, not app/operator accounts.

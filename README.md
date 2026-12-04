@@ -2,7 +2,7 @@
 
 Khmer-first portfolio and private publishing workspace for a Cambodian gold-market analyst. One Laravel 13 + MySQL application, Blade, compiled Tailwind 4, locally served Noto Khmer/Latin fonts. No Vue or frontend runtime is needed for these forms.
 
-This is a local sample build. It contains no verified analyst identity, broker affiliation, results, social destinations or bot credentials. All seeded articles and prices are explicitly illustrative. No staff account is seeded. Production Telegram publishing is blocked in code; public signals, public performance and referrals are independently off. No broker API, execution, Facebook posting, history import, client records or balances are implemented.
+This is a local sample build. It contains no verified analyst identity, broker affiliation, results, social destinations or bot credentials. All seeded articles and prices are explicitly illustrative. No staff account is seeded. Production Telegram publishing is implemented but disabled by default through a server switch and a separate owner activation. Public signals, public performance and referrals are independently off. No broker API, execution, Facebook posting, history import, client records or balances are implemented.
 
 ## Environment inspected
 
@@ -86,7 +86,51 @@ Follow the [official bot introduction](https://core.telegram.org/bots#how-do-i-c
 5. Add the already allowlisted private channel as a destination with `php artisan telegram:allow-test {PRIVATE_TEST_CHANNEL_ID} --scope=admin`, replacing the braces with your actual ID locally. For testing the public-format recap, use a **second private test channel**, separately allowlisted, with `--scope=public`. The public-format scope requires the appropriate compliance gate; leave it off until approved.
 6. Draft labelled sample content. Verify exact content and destination in Preview; approve and send only to the private test channel. The adapter calls `getMe`, `getChat`, `getChatMember`, then `sendMessage`. Public-username channels, non-channel chats, missing posting rights, disabled test mode and non-allowlisted IDs are rejected. Calls use official HTTPS Bot API endpoints and plain text, without HTML/Markdown parsing.
 
-Only mock and private-test modes exist. A destination named `production` is rejected regardless of feature gates. No real API call has been made in this build. All adapter tests use HTTP fakes with stray requests prohibited.
+Mock, private-test and production modes are separate. The private-test rules above remain unchanged: a public-username channel is rejected in test mode, even when production is enabled. Production accepts only the configured channel ID, with server and owner activation plus the applicable compliance gate. No real API call has been made in this build. All adapter tests use HTTP fakes with stray requests prohibited.
+
+## Production setup and activation — Jupiter Daily Signal
+
+These are **future activation instructions**. Implementation leaves production off, and no real Telegram message has been sent. The configured destination is **Jupiter Daily Signal**, channel ID **`-1005995187731`**. A channel name is a display label; the numeric ID is the routing allowlist.
+
+1. Verify the deployment runtime against the hosting-readiness section. In Telegram, add the intended bot to **Jupiter Daily Signal** as an administrator with **Post Messages** enabled; leave optional extra rights off. Verify the channel ID independently in your own Telegram setup. The app rechecks `getMe`, the exact `getChat` ID/type, and `getChatMember` administrator/Post Messages rights before every real send, per the [official Bot API](https://core.telegram.org/bots/api#chatmemberadministrator). Production supports a public username; private-test mode still does not.
+2. In the server's protected `.env`, set the bot's actual `TELEGRAM_BOT_TOKEN` locally, never in chat, Git, logs or a `VITE_` variable. Add these settings while keeping the first one **false**:
+
+   ```dotenv
+   TELEGRAM_PRODUCTION_ENABLED=false
+   TELEGRAM_PRODUCTION_CHAT_ID=-1005995187731
+   ```
+
+   Leave `TELEGRAM_TEST_ENABLED` and `TELEGRAM_TEST_CHAT_IDS` unchanged. Production does not depend on the private-test switch or allowlist.
+3. From the application directory, run:
+
+   ```powershell
+   php artisan config:clear
+   php artisan migrate --force
+   ```
+
+   The migration prepares **Jupiter Daily Signal · production / public** with its owner activation **disabled**. It does not change test destinations, enable compliance gates or contact Telegram. If an existing test destination already uses that ID, it is preserved; resolve that destination collision before proceeding. Do not convert a test destination into a production destination.
+4. Log in with an **owner** account and open **Dashboard → Settings & audit** (`/dashboard/settings`). Verify the exact channel name and ID under **Production Telegram publishing**. Editors cannot activate/deactivate production or access this settings page. Activation requires an owner-supplied reference/reason recorded in the existing audit trail.
+5. Obtain and record your broker's compliance approval separately for **Public signals** (signals and corrections) and **Public signal performance** (daily recaps), enabling only the approved gates. Production activation never enables those gates, and they are checked again at preview, approval and send. News/article and sourced-price posts can use production without enabling unrelated signal/performance gates. Referral approval remains separate. Actual closed-trade/account P&L is excluded from every outgoing recap; there is no account-P&L publishing source.
+6. **Only when you explicitly intend to activate real publishing**, change the server setting to:
+
+   ```dotenv
+   TELEGRAM_PRODUCTION_ENABLED=true
+   TELEGRAM_PRODUCTION_CHAT_ID=-1005995187731
+   ```
+
+   Then refresh resolved server configuration:
+
+   ```powershell
+   php artisan config:clear
+   php artisan config:cache
+   ```
+
+   Restart any long-running application/scheduler processes supported by your deployment so they load the new configuration. The server flag alone cannot send: owner activation remains a separate requirement.
+7. As an owner, return to **Production Telegram publishing**, choose **Owner production activation → Enabled**, enter the activation reference/reason and save. **Saving activation sends nothing.** The dashboard status changes to active only when both switches are on for the configured public production destination. Review/cancel any previously approved scheduled production recaps before reactivation; a due, approved recap may dispatch when scheduling is enabled.
+8. Prepare a signal, news/article, sourced price, correction or daily recap through its existing form. Choose **Jupiter Daily Signal · `-1005995187731`** as the preview destination. Inspect the **exact outgoing content**, channel name, numeric ID and `production / public` designation on the publication page. An editor can prepare a preview; **only an owner can approve it and send it**. Approval does not itself send. The separate **Send approved content · production** action makes the real API call. The immutable snapshot, existing audit trail, Telegram message ID, atomic send claim and duplicate-click protection are reused.
+9. After an explicitly authorized real send, review its status/message ID. Permission or explicit API rejection is a failed attempt; repair the cause before an owner-initiated retry. A timeout/uncertain response remains unknown and must be inspected manually, with no blind resend. The retry/recovery rules below apply unchanged to production.
+
+To deactivate, an owner can save **Owner production activation → Disabled**. For a server-side kill switch, set `TELEGRAM_PRODUCTION_ENABLED=false`, refresh configuration with `config:clear` and `config:cache`, and restart long-running processes. Either off switch blocks approved posts and scheduled recaps before the next send attempt is claimed; a request already in flight can still finish. Disabling does not erase historical previews, approvals, message IDs or audit records. Changing the configured chat ID never retargets an old approval; the old destination is rejected, and a new disabled destination must be provisioned through a reviewed migration.
 
 ## Retries and unknown delivery
 
@@ -104,7 +148,7 @@ For local development only, run `php artisan schedule:work`, or invoke `php arti
 
 No cPanel account, host PHP version, domain, SSH access, document-root control, outbound HTTPS policy, worker support or cron capability was supplied. Therefore no cPanel-specific staging, queue or cron instructions are assumed or enabled. Before writing those instructions, verify PHP >=8.3 and required extensions (including BCMath), MySQL support, HTTPS, a document root pointing only at `public`, protected writable storage/cache directories, secret configuration, backups, outbound Bot API access and supported scheduler/worker facilities. See [Laravel deployment requirements](https://laravel.com/php/docs/13.x/deployment).
 
-If the host lacks the required PHP/runtime or safe public document root, choose compatible hosting before deployment. Do not copy the project root into a publicly served directory. Staging must use its own database, secrets and private Telegram test channels. Public signals, public performance and referral links require separate broker-compliance references recorded by the developer/owner; all currently stay off. Replace identity/social placeholders and commission disclosures with verified wording before real use. Actual production publishing requires a later implementation/review and your explicit authorization.
+If the host lacks the required PHP/runtime or safe public document root, choose compatible hosting before deployment. Do not copy the project root into a publicly served directory. Staging must use its own database, secrets and private Telegram test channels. Public signals, public performance and referral links require separate broker-compliance references recorded by the developer/owner; all currently stay off. Replace identity/social placeholders and commission disclosures with verified wording before real use. Production activation requires the explicit owner steps above and the applicable broker-compliance approvals; none of those activation steps were performed during implementation.
 
 ## Verification
 
