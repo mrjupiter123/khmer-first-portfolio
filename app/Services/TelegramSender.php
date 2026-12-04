@@ -14,11 +14,15 @@ class TelegramSender {
     }
     public function send(Destination $d, string $text): array {
         if ($d->mode === 'mock') return ['status'=>'sent','message_id'=>'mock-'.bin2hex(random_bytes(8))];
-        if ($d->mode !== 'test' || !config('market.test_enabled') || !config('market.telegram_token') || !in_array($d->chat_id,config('market.test_chat_ids'),true)) return ['status'=>'failed','error_code'=>'destination_blocked'];
+        if ($d->mode === 'production') {
+            if (!$d->productionAllowed() || !config('market.telegram_token')) return ['status'=>'failed','error_code'=>'destination_blocked'];
+        } elseif ($d->mode !== 'test' || !config('market.test_enabled') || !config('market.telegram_token') || !in_array($d->chat_id,config('market.test_chat_ids'),true)) {
+            return ['status'=>'failed','error_code'=>'destination_blocked'];
+        }
         $me = $this->request('getMe',[]);
         if (!$me['ok']) return ['status'=>'failed','error_code'=>'preflight_failed'];
         $chat = $this->request('getChat',['chat_id'=>$d->chat_id]);
-        if (!$chat['ok'] || ($chat['result']['type'] ?? '') !== 'channel' || !empty($chat['result']['username']) || (string)($chat['result']['id'] ?? '') !== $d->chat_id) return ['status'=>'failed','error_code'=>'private_channel_required'];
+        if (!$chat['ok'] || ($chat['result']['type'] ?? '') !== 'channel' || ($d->mode === 'test' && !empty($chat['result']['username'])) || (string)($chat['result']['id'] ?? '') !== $d->chat_id) return ['status'=>'failed','error_code'=>$d->mode === 'test' ? 'private_channel_required' : 'channel_required'];
         $member = $this->request('getChatMember',['chat_id'=>$d->chat_id,'user_id'=>$me['result']['id']]);
         if (!$member['ok'] || ($member['result']['status'] ?? '') !== 'administrator' || !($member['result']['can_post_messages'] ?? false)) return ['status'=>'failed','error_code'=>'posting_permission_required'];
         $sent = $this->request('sendMessage',['chat_id'=>$d->chat_id,'text'=>$text,'link_preview_options'=>['is_disabled'=>true]]);

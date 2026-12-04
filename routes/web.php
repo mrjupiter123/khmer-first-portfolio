@@ -25,4 +25,5 @@ Route::middleware(['auth','throttle:90,1'])->prefix('dashboard')->controller(Das
     Route::post('/publications/{publication}/schedule','schedule'); Route::post('/publications/{publication}/review','review');
     Route::post('/publications/{publication}/cancel-schedule','cancelSchedule');
     Route::get('/settings','settings')->middleware(\App\Http\Middleware\OwnerOnly::class); Route::post('/settings','setting');
+    Route::post('/settings/production','production')->middleware(\App\Http\Middleware\OwnerOnly::class);
 });

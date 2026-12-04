@@ -1,5 +1,14 @@
 <?php
 return [
+    'production_publishing'=>'Production Telegram publishing',
+    'production_help'=>'Requires the server flag and owner activation. Activation sends nothing. Signal and performance compliance approvals remain separate; account P&L stays private.',
+    'production_server'=>'Server production flag',
+    'production_owner'=>'Owner production activation',
+    'production_note'=>'Production activation reference / reason',
+    'save_production'=>'Save production activation',
+    'production_missing'=>'Production destination is missing or conflicts with an existing destination. Apply the destination migration and verify the configured channel ID.',
+    'production_active'=>'Production Telegram publishing is active',
+    'production_inactive'=>'Production Telegram publishing is off',
     'cancel_schedule'=>'Cancel schedule',
     'brand' => 'Gold Journal',
     'home' => 'Home',
@@ -132,7 +141,7 @@ return [
     'enabled' => 'Enabled',
     'disabled' => 'Disabled',
     'approval_note' => 'Broker compliance approval reference',
-    'gate_help' => 'Enable only after developer confirmation of broker compliance approval. Production remains blocked.',
+    'gate_help' => 'Enable only after developer confirmation of broker compliance approval. Production activation is separate.',
     'audit' => 'Audit trail',
     'net' => 'Net realized P&L',
     'history' => 'Outcome history',

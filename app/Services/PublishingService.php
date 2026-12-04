@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\DB;
 class PublishingService {
     public const RISK = 'ហានិភ័យ / Risk: Gold and forex trading can cause losses. Educational content only; no guaranteed returns. Commission disclosure: broker affiliation is a placeholder; referral links are disabled unless approved and disclosed.';
     public function preview(string $type, int $id, Destination $d, User $actor, ?string $date = null): Publication {
-        abort_unless($d->enabled && in_array($d->mode,['mock','test']),422,'Destination disabled.');
         $this->gate($type,$d);
         return DB::transaction(function () use ($type,$id,$d,$actor,$date) {
             $text = match ($type) {
@@ -22,6 +21,13 @@ class PublishingService {
         });
     }
     public function gate(string $type, Destination $d): void {
+        if ($d->mode === 'production') {
+            abort_unless($d->productionAllowed(),422,'Production publishing is disabled or destination is not configured.');
+            abort_unless(in_array($type,['signal','correction','recap','article','price']),422);
+            if (in_array($type,['signal','correction'])) abort_unless(Setting::enabled('public_signals'),403,'Public signals compliance gate is off.');
+            if ($type === 'recap') abort_unless(Setting::enabled('public_performance'),403,'Public performance compliance gate is off.');
+            return;
+        }
         abort_unless($d->enabled && in_array($d->mode,['mock','test']),422,'Production publishing is disabled.');
         if ($d->scope === 'public') abort_unless(Setting::enabled(in_array($type,['signal','correction']) ? 'public_signals' : 'public_performance') && in_array($type,['signal','correction','recap']),403,'Compliance gate is off.');
     }

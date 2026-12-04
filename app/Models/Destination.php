@@ -9,4 +9,12 @@ protected static function booted(): void {
     });
 }
 protected function casts(): array { return ['enabled'=>'boolean']; }
+public function productionAllowed(): bool {
+    return $this->mode === 'production'
+        && $this->scope === 'public'
+        && $this->enabled
+        && config('market.production_enabled') === true
+        && preg_match('/^-100\d+$/', (string) config('market.production_chat_id'))
+        && $this->chat_id === (string) config('market.production_chat_id');
+}
 }

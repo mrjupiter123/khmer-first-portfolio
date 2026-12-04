@@ -19,7 +19,8 @@ Artisan::command('staff:password', function () {
 Artisan::command('telegram:allow-test {chat_id} {--scope=admin}',function() {
     $id=$this->argument('chat_id'); $scope=$this->option('scope');
     if (!preg_match('/^-100\d+$/',$id) || !in_array($id,config('market.test_chat_ids'),true) || !in_array($scope,['admin','public'])) { $this->error('Use an allowlisted private channel ID and admin/public scope.'); return 1; }
-    Destination::updateOrCreate(['chat_id'=>$id],['name'=>'Private test channel','mode'=>'test','scope'=>$scope,'enabled'=>true]); $this->info('Private test destination added. Production remains blocked.');
+    if (Destination::where('chat_id',$id)->where('mode','production')->exists()) { $this->error('This ID is reserved for a production destination. Use a separate private test channel.'); return 1; }
+    Destination::updateOrCreate(['chat_id'=>$id],['name'=>'Private test channel','mode'=>'test','scope'=>$scope,'enabled'=>true]); $this->info('Private test destination added. Production activation is managed separately by an owner.');
 });
 Artisan::command('recaps:dispatch',function() {
     if (!config('market.scheduling_enabled')) { $this->info('Scheduling disabled.'); return; }

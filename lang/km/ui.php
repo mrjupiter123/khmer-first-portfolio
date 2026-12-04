@@ -1,5 +1,14 @@
 <?php
 return [
+    'production_publishing'=>'ការបង្ហោះ Telegram ពិត',
+    'production_help'=>'ត្រូវបើកនៅ server និងដោយម្ចាស់គណនី។ ការបើកមិនផ្ញើសារទេ។ សញ្ញា និងលទ្ធផលសាធារណៈនៅតែត្រូវការការអនុម័ត compliance ដាច់ដោយឡែក។ P&L គណនីនៅជាឯកជន។',
+    'production_server'=>'ការអនុញ្ញាតបង្ហោះពិតនៅ server',
+    'production_owner'=>'ការបើកបង្ហោះពិតដោយម្ចាស់គណនី',
+    'production_note'=>'លេខយោង ឬមូលហេតុនៃការបើកបង្ហោះពិត',
+    'save_production'=>'រក្សាទុកការកំណត់បង្ហោះពិត',
+    'production_missing'=>'រកមិនឃើញគោលដៅបង្ហោះពិត ឬមានគោលដៅស្ទួន។ អនុវត្ត migration និងពិនិត្យ channel ID នៅ server។',
+    'production_active'=>'ការបង្ហោះ Telegram ពិតកំពុងបើក',
+    'production_inactive'=>'ការបង្ហោះ Telegram ពិតត្រូវបានបិទ',
     'cancel_schedule'=>'លុបការកំណត់ពេល',
     'brand' => 'កំណត់ហេតុមាស',
     'home' => 'ទំព័រដើម',
@@ -132,7 +141,7 @@ return [
     'enabled' => 'បើក',
     'disabled' => 'បិទ',
     'approval_note' => 'លេខយោងការអនុម័ត compliance ពី broker',
-    'gate_help' => 'បើកតែបន្ទាប់ពី developer បញ្ជាក់ការយល់ព្រមរបស់ broker។ ការបង្ហោះផលិតកម្មនៅតែបិទ។',
+    'gate_help' => 'បើកតែបន្ទាប់ពី developer បញ្ជាក់ការយល់ព្រមរបស់ broker។ ការបើកបង្ហោះពិតត្រូវធ្វើដាច់ដោយឡែក។',
     'audit' => 'កំណត់ត្រាសកម្មភាព',
     'net' => 'P&L សុទ្ធ',
     'history' => 'ប្រវត្តិលទ្ធផល',

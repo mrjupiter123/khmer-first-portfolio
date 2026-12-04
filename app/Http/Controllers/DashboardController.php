@@ -92,7 +92,20 @@ class DashboardController extends Controller {
             $this->audit($r,'delivery_verified','publication:'.$p->id);
         }); return back()->with('notice',__('ui.saved'));
     }
-    public function settings() { return view('dashboard.settings',['settings'=>Setting::all(),'destinations'=>Destination::all(),'events'=>AuditEvent::latest()->paginate(20)]); }
+    public function settings() { return view('dashboard.settings',['settings'=>Setting::all(),'destinations'=>Destination::all(),'productionDestination'=>Destination::where('mode','production')->where('scope','public')->where('chat_id',config('market.production_chat_id'))->first(),'events'=>AuditEvent::latest()->paginate(20)]); }
+    public function production(Request $r) {
+        $this->owner($r);
+        $d=$r->validate(['enabled'=>'required|boolean','approval_note'=>'required_if:enabled,1|nullable|string|max:1000']);
+        $enabled=$r->boolean('enabled');
+        abort_if($enabled && config('market.production_enabled') !== true,422,'Enable the server production flag before owner activation.');
+        DB::transaction(function () use ($r,$d,$enabled) {
+            $destination=Destination::where('mode','production')->where('scope','public')->where('chat_id',config('market.production_chat_id'))->lockForUpdate()->firstOrFail();
+            abort_unless(preg_match('/^-100\d+$/',$destination->chat_id),422,'Invalid production channel ID.');
+            $destination->update(['enabled'=>$enabled]);
+            $this->audit($r,$enabled?'production_enabled':'production_disabled','destination:'.$destination->id,'Channel '.$destination->chat_id.'. '.($d['approval_note'] ?? 'Owner disabled production.'));
+        });
+        return back()->with('notice',__('ui.saved'));
+    }
     public function setting(Request $r) {
         $this->owner($r); $d=$r->validate(['key'=>'required|in:public_signals,public_performance,referrals','enabled'=>'required|boolean','approval_note'=>'required_if:enabled,1|nullable|string|max:1000']);
         Setting::updateOrCreate(['key'=>$d['key']],$d); $this->audit($r,'setting_changed',$d['key'],$d['approval_note'] ?? null); return back()->with('notice',__('ui.saved'));
